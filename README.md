@@ -2,60 +2,54 @@
 
 **Director, Cloud & Product Operations at Progress Software** · Madison, Wisconsin
 
-I lead global cloud and product operations across multiple SaaS products. My 18+ years in software operations started in technical support and managed file transfer. That experience still shapes how I measure reliability.
+I lead global cloud and product operations across multiple SaaS products. In more than 18 years of software support and operations, I’ve built a global incident response team, introduced production readiness standards, and worked with engineering and security leaders to make compliance part of everyday operations.
 
-A dashboard can be green while a customer is still waiting for a critical file. When someone says the service is back, my first question is **can the customer complete the transfer?**
+I started in technical support and managed file transfer. That experience still shapes how I measure reliability. A dashboard can be green while a customer is still waiting for a critical file.
 
-That’s the question I want our recovery automation to answer, too.
-
----
-
-## AI, SRE bots, and self-healing systems
-
-I’m interested in where AI can save an on-call engineer time during an incident and where a system can safely restore service on its own.
-
-Consider a release that causes file transfers to fail. An SRE bot could pull together the deployment timeline, compare error rates across versions, and summarize the relevant logs. If the previous version is also failing, that’s evidence the engineer needs before spending valuable minutes on a rollback.
-
-Here’s how I’d divide responsibility in a self-healing system.
-
-| Component | Responsibility |
-| --- | --- |
-| **AI-assisted SRE bot** | Summarize customer impact, rank likely causes, and link each hypothesis to supporting evidence. |
-| **Recovery automation** | Run a preapproved action only when explicit checks pass. Limit retries and record every action. |
-| **On-call engineer** | Decide how to proceed when evidence conflicts, recovery fails, or a change puts customer data at risk. |
-
----
+**Can the customer complete the transfer?** That’s the question I ask during an incident and the test I want recovery automation to pass.
 
 ## What I’ve built and led
 
-### Global incident response
+- **Global incident response.** I built a team providing 24/7 coverage across time zones and led responses to major production and security incidents. I expect every handoff to cover customer impact, actions already taken, and who owns the next decision.
+- **Production readiness.** I introduced service-level objectives, runbooks, and readiness reviews across SaaS teams. When several teams repeat the same manual checks, I look for ways to build those checks into a shared deployment workflow.
+- **Cloud cost management.** I’ve led efforts to reduce cloud spending across SaaS environments. I evaluate savings alongside the capacity we need at peak demand and the resources we’ll need during a failure.
 
-I built a team providing 24/7 incident coverage across time zones and led responses to major production and security incidents. A good handoff gives the incoming team a clear picture of customer impact, what’s already been tried, and who owns the next decision.
+## Security, compliance & cloud governance
 
-### Production readiness and platform engineering
+I’ve worked with engineering and security teams to translate **PCI DSS, SOC 2, and HIPAA** requirements into operational practices. My broader experience includes **GDPR, ISO/IEC 27701, and GovRAMP**.
 
-I introduced service-level objectives, runbooks, and readiness reviews across SaaS teams. When several teams repeat the same manual checks before a release, I look for ways to build those checks into a shared deployment workflow.
+For each control, I want the team to know who owns it, how to test it, and where to find the evidence. One way I evaluate a release process is to pick a production change and ask whether we can trace it from the reviewed commit to the running service. That trail should also show who approved any exception and when it expires.
 
-### Cloud cost management
+## AI, SRE bots & self-healing systems
 
-I’ve led cloud cost reductions across SaaS environments. I evaluate savings alongside the capacity we’ll need during peak demand and the resources we’ll need if a service fails.
+Consider a release that causes file transfers to fail. An SRE bot could compare error rates across versions and summarize the relevant logs. If the previous version is also failing, that’s a clue to investigate a shared dependency before rolling back.
 
-### Security and compliance
+Here’s how I’d divide responsibility during recovery.
 
-I’ve worked with engineering and security teams to turn PCI DSS, HIPAA, and SOC 2 requirements into operational practices. That includes defining who owns each control, how teams test it, and what evidence they retain.
+| Role | Responsibility |
+| --- | --- |
+| **AI-assisted SRE bot** | Summarize customer impact, rank likely causes, and link each hypothesis to evidence. |
+| **Recovery controller** | Check the proposed action against policy, enforce retry limits, and record the outcome. |
+| **On-call engineer** | Decide how to proceed when evidence conflicts, recovery fails, or customer data is at risk. |
 
----
+## Continuous compliance & policy as code
 
-## Planned project · Automated recovery from a failed release
+I’m exploring how to apply the same controls to routine deployments and emergency recovery. A rollback is a production change, even when a bot initiates it.
 
-> **How much faster can we restore successful file transfers, and which part of the automation makes the difference?**
+- **Before a change**, check infrastructure code for excessive permissions and require approval for exceptions.
+- **During recovery**, restrict the controller to preapproved actions and stop if it can’t verify that the change is safe to reverse.
+- **After recovery**, retain the policy version, decision, action, and verification results without recording customer file contents or credentials.
 
-I plan to use Terraform to provision an AWS environment, deploy a containerized transfer service on Kubernetes, and introduce a faulty release. Prometheus and Grafana will track transfer success rates and latency across versions.
+## Planned projects
 
-I’ll repeat the same failure under three conditions.
+### Automated recovery from a failed release
 
-- **Manual response** — An engineer investigates and follows the recovery runbook.
-- **AI-assisted response** — An SRE bot assembles the evidence and recommends a next step. The engineer decides and acts.
-- **Automatic recovery** — A controller rolls back once if failures are isolated to the new version, the previous version is healthy, and the release is safe to reverse. Otherwise, it pages the engineer.
+I plan to run a containerized transfer service on Kubernetes in an AWS environment provisioned with Terraform. I’ll introduce the same failure under three conditions — manual response, AI-assisted diagnosis, and a policy-controlled rollback.
 
-I’ll measure time to detection, time to verified recovery, and how often automation intervenes unnecessarily. Recovery means repeated test transfers reach their destination with the correct contents and no duplicates.
+Using Prometheus and Grafana, I’ll compare time to detection, time to verified recovery, and unnecessary interventions. A successful recovery means repeated test transfers arrive intact, exactly once.
+
+### Continuous compliance for cloud infrastructure
+
+I plan to use GitHub Actions, Checkov, and Open Policy Agent to test Terraform changes before deployment, then use AWS Config to detect drift. I’ll test the same overly broad access rule in two places — a pull request and a simulated out-of-band change in a sandbox.
+
+The goal is to show what the pipeline prevents, what monitoring catches, and what evidence a control owner can use to verify the fix.
