@@ -14,6 +14,15 @@ I started in technical support and managed file transfer. That experience still 
 - **Production readiness.** I introduced service-level objectives, runbooks, and readiness reviews across SaaS teams. When several teams repeat the same manual checks, I look for ways to build those checks into a shared deployment workflow.
 - **Cloud cost management.** I’ve led efforts to reduce cloud spending across SaaS environments. I evaluate savings alongside the capacity we need at peak demand and the resources we’ll need during a failure.
 
+## Observability & service reliability
+
+A transfer service can accept every upload while a queue quietly backs up. The API looks healthy, but files arrive late. That’s why I start with the customer’s deadline and work backward.
+
+- **Measure the outcome.** Use the percentage of transfers delivered intact and on time as a service-level indicator (SLI). Track p95 and p99 delivery times to see delays that averages can hide.
+- **Page on customer impact.** Set a service-level objective (SLO) for on-time delivery. Alert the on-call engineer when failures are consuming the error budget fast enough to require action.
+- **Find the delay.** Correlate queue age, distributed traces, structured logs, and deployment events to distinguish time spent waiting from time spent processing or retrying.
+- **Verify recovery.** Send a synthetic transfer through the full workflow and check that the backlog is draining. A fresh test can pass while older customer files are still stuck.
+
 ## Security, compliance & cloud governance
 
 I’ve worked with engineering and security teams to translate **PCI DSS, SOC 2, and HIPAA** requirements into operational practices. My broader experience includes **GDPR, ISO/IEC 27701, and GovRAMP**.
@@ -22,7 +31,7 @@ For each control, I want the team to know who owns it, how to test it, and where
 
 ## AI, SRE bots & self-healing systems
 
-Consider a release that causes file transfers to fail. An SRE bot could compare error rates across versions and summarize the relevant logs. If the previous version is also failing, that’s a clue to investigate a shared dependency before rolling back.
+Consider a release that causes file transfers to fail. An SRE bot could compare error rates across versions, identify the failing step in a trace, and link the engineer to the relevant logs. If the previous version is also failing, that’s a clue to investigate a shared dependency before rolling back.
 
 Here’s how I’d divide responsibility during recovery.
 
@@ -46,7 +55,9 @@ I’m exploring how to apply the same controls to routine deployments and emerge
 
 I plan to run a containerized transfer service on Kubernetes in an AWS environment provisioned with Terraform. I’ll introduce the same failure under three conditions — manual response, AI-assisted diagnosis, and a policy-controlled rollback.
 
-Using Prometheus and Grafana, I’ll compare time to detection, time to verified recovery, and unnecessary interventions. A successful recovery means repeated test transfers arrive intact, exactly once.
+I’ll instrument the service with OpenTelemetry, collect metrics with Prometheus, and use Grafana to show deployment events alongside queue age and delivery times. I’ll compare time to detection, time to verified recovery, and unnecessary interventions across all three scenarios.
+
+I’ll count the service as recovered when repeated test files arrive intact, on time, and exactly once, and the oldest queued file is back within the delivery target.
 
 ### Continuous compliance for cloud infrastructure
 
